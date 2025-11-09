@@ -120,7 +120,7 @@ export default function RestaurantsPage() {
               <ul className="mt-2 text-gray-700 dark:text-gray-300">
                 {r.menu.map((item, idx) => (
                   <li key={idx}>
-                    {item.item} - ${item.price}
+                    {item.item} - ₹{item.price}
                   </li>
                 ))}
               </ul>

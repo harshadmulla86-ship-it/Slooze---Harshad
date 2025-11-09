@@ -1,123 +1,112 @@
-import React, { useState, useEffect } from "react";
-import axios from "axios";
+import React, { useEffect, useState } from "react";
 
-// AddRestaurant form
-function AddRestaurant({ onAdded }) {
+export default function Restaurants() {
+  const [restaurants, setRestaurants] = useState([]);
   const [name, setName] = useState("");
   const [country, setCountry] = useState("");
   const [menu, setMenu] = useState("");
 
-  const handleAdd = async () => {
-    if (!name || !country || !menu) return alert("All fields are required");
-
-    try {
-      const menuParsed = menu.split(",").map((i) => ({
-        item: i.trim(),
-        price: Math.floor(Math.random() * 20) + 5,
-      }));
-
-      await axios.post("http://127.0.0.1:8000/restaurants/add", {
-        name,
-        country,
-        menu: menuParsed,
-      });
-
-      setName("");
-      setCountry("");
-      setMenu("");
-      onAdded(); // refresh list
-    } catch (err) {
-      console.error(err);
-      alert(err.response?.data?.detail || "Failed to add restaurant");
-    }
-  };
-
-  return (
-    <div className="mb-6 flex flex-col md:flex-row gap-2 items-center">
-      <input
-        placeholder="Restaurant Name"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        className="border p-2 rounded flex-1 dark:bg-gray-800 dark:text-white dark:border-gray-600"
-      />
-      <input
-        placeholder="Country"
-        value={country}
-        onChange={(e) => setCountry(e.target.value)}
-        className="border p-2 rounded flex-1 dark:bg-gray-800 dark:text-white dark:border-gray-600"
-      />
-      <input
-        placeholder="Menu items, comma separated"
-        value={menu}
-        onChange={(e) => setMenu(e.target.value)}
-        className="border p-2 rounded flex-1 dark:bg-gray-800 dark:text-white dark:border-gray-600"
-      />
-      <button
-        onClick={handleAdd}
-        className="bg-cyan-400 text-white px-4 py-2 rounded hover:bg-cyan-500 transition"
-      >
-        Add
-      </button>
-    </div>
-  );
-}
-
-export default function RestaurantsPage() {
-  const [restaurants, setRestaurants] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  const fetchRestaurants = async () => {
-    setLoading(true);
-    try {
-      const res = await axios.get("http://127.0.0.1:8000/restaurants/");
-      setRestaurants(res.data);
-    } catch (err) {
-      console.error(err);
-      setRestaurants([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchRestaurants();
+    fetch("http://127.0.0.1:8000/restaurants")
+      .then((res) => res.json())
+      .then(setRestaurants);
   }, []);
 
+  const addRestaurant = async () => {
+    const newRestaurant = {
+      id: "",
+      name,
+      country,
+      menu: menu.split(",").map((item) => {
+        const [itemName, price] = item.trim().split("-");
+        return { name: itemName.trim(), price: parseFloat(price) || 0 };
+      }),
+    };
+
+    await fetch("http://127.0.0.1:8000/restaurants", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newRestaurant),
+    });
+
+    setName("");
+    setCountry("");
+    setMenu("");
+    const updated = await fetch("http://127.0.0.1:8000/restaurants").then((res) =>
+      res.json()
+    );
+    setRestaurants(updated);
+  };
+
+  const deleteRestaurant = async (id) => {
+    await fetch(`http://127.0.0.1:8000/restaurants/${id}`, {
+      method: "DELETE",
+    });
+    setRestaurants(restaurants.filter((r) => r.id !== id));
+  };
+
   return (
-    <section className="max-w-7xl mx-auto px-4 pt-8 pb-12">
-      <h2 className="text-3xl font-bold mb-6 text-black dark:text-white">
+    <section className="max-w-5xl mx-auto p-6">
+      <h1 className="text-3xl font-bold mb-6 text-black dark:text-white">
         Restaurants
-      </h2>
-      <p className="text-gray-600 dark:text-gray-300 mb-4">
-        Browse top-rated restaurants and menus. Add new restaurants below.
+      </h1>
+      <p className="text-gray-700 dark:text-gray-300 mb-6">
+        Browse top-rated restaurants and menus. Add or delete restaurants below.
       </p>
 
-      <AddRestaurant onAdded={fetchRestaurants} />
+      <div className="flex flex-col sm:flex-row gap-3 mb-8">
+        <input
+          placeholder="Restaurant Name"
+          className="border rounded p-2"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <input
+          placeholder="Country"
+          className="border rounded p-2"
+          value={country}
+          onChange={(e) => setCountry(e.target.value)}
+        />
+        <input
+          placeholder="Menu items (name - price)"
+          className="border rounded p-2"
+          value={menu}
+          onChange={(e) => setMenu(e.target.value)}
+        />
+        <button
+          onClick={addRestaurant}
+          className="bg-cyan-500 text-white px-4 py-2 rounded hover:bg-cyan-600"
+        >
+          Add
+        </button>
+      </div>
 
-      {loading ? (
-        <p className="text-gray-600 dark:text-gray-300">Loading restaurants...</p>
-      ) : restaurants.length === 0 ? (
-        <p className="text-gray-600 dark:text-gray-300">No restaurants found.</p>
-      ) : (
-        <div className="grid md:grid-cols-3 gap-6">
-          {restaurants.map((r) => (
-            <div
-              key={r.id}
-              className="p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl hover:scale-[1.02] transition-transform"
-            >
-              <h3 className="font-semibold text-cyan-500 dark:text-cyan-400">{r.name}</h3>
-              <p className="text-gray-700 dark:text-gray-300 mt-1">{r.country}</p>
-              <ul className="mt-2 text-gray-700 dark:text-gray-300">
-                {r.menu.map((item, idx) => (
-                  <li key={idx}>
-                    {item.item} - ${item.price}
-                  </li>
-                ))}
-              </ul>
+      <div className="grid gap-6">
+        {restaurants.map((r) => (
+          <div key={r.id} className="border rounded-xl p-4 shadow">
+            <h2 className="text-xl font-semibold">{r.name}</h2>
+            <p className="text-gray-600">{r.country}</p>
+            <ul className="mt-2">
+              {r.menu.map((m, i) => (
+                <li key={i}>
+                  {m.name} - ₹{m.price}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 flex gap-2">
+              <button className="bg-cyan-400 text-white px-3 py-1 rounded">
+                Place Order
+              </button>
+              <button
+                onClick={() => deleteRestaurant(r.id)}
+                className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600"
+              >
+                Delete
+              </button>
             </div>
-          ))}
-        </div>
-      )}
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
