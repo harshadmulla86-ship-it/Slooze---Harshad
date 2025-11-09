@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme colors */
+:root {
+  --accent: #0ea5e9; /* cyan-500 */
+  --accent-light: #38bdf8; /* lighter cyan */
+  --bg-dark: #0f172a;
+  --bg-light: #f8fafc;
+  --text-dark: #0f172a;
+  --text-light: #e2e8f0;
+  --tooltip-bg: rgba(22, 78, 99, 0.95); /* teal-blue tone */
+}
+
+/* Smooth theme transitions */
+body {
+  background: var(--bg, var(--bg-dark));
+  color: var(--text, var(--text-light));
+  transition: background 0.4s ease, color 0.4s ease;
+  font-family: 'Inter', 'Poppins', sans-serif;
+}
+
+/* Light mode */
+.light body {
+  --bg: var(--bg-light);
+  --text: var(--text-dark);
+}
+
+/* Dark mode */
+.dark body {
+  --bg: var(--bg-dark);
+  --text: var(--text-light);
+}
+
+/* Gradient sections for hero, footer, etc. */
+.bg-gradient {
+  background: linear-gradient(135deg, #a5f3fc, #38bdf8, #0ea5e9);
+}
+
+/* Accent utilities */
+.text-accent {
+  color: var(--accent);
+}
+.bg-accent {
+  background-color: var(--accent);
+}
+
+/* Tooltip */
+.tooltip {
+  position: relative;
+}
+.tooltip .tt {
+  position: absolute;
+  bottom: -2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--tooltip-bg);
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+}
+.tooltip:hover .tt {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-4px);
+}
+/* animated slideDown for mobile nav (from Navbar.jsx) */
+@keyframes slideDown {
+  from { transform: scaleY(0); opacity: 0; transform-origin: top; }
+  to   { transform: scaleY(1); opacity: 1; transform-origin: top; }
+}
+.animate-slideDown { animation: slideDown 0.22s ease-out; }
+
+/* theme variables (if not already present in your css) */
+:root {
+  --bg: #0b1220;
+  --fg: #e6eef6;
+  --accent: #06b6d4;
+}
+.dark { --bg: #0b1220; --fg: #e6eef6; }
+.light { --bg: #f8fafc; --fg: #0b1220; }
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}   
